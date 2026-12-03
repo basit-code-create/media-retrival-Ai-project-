@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Sidebar from "@/app/components/common/Sidebar";
 import { usePathname } from "next/navigation";
 
@@ -68,7 +69,9 @@ export default function WorkspaceLayout({ children }) {
 
       {/* Persistent Global Sidebar with Higher Elevation */}
       <div className="relative z-20 h-full flex">
-        <Sidebar />
+        <Suspense fallback={<div className="h-full w-16" />}>
+          <Sidebar />
+        </Suspense>
       </div>
 
       {/* Main Container Area - No Navbar, Direct Workspace Content */}

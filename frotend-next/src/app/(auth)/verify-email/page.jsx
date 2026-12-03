@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -16,13 +16,13 @@ import {
 
 import { verifyEmailApi, resendOTPApi } from "@/lib/services/auth";
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const emailParam = searchParams.get("email") || "";
 
-  const [email, setEmail] = useState(emailParam);
+  const email = emailParam;
   const [otp, setOtp] = useState(Array(6).fill(""));
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -30,10 +30,6 @@ export default function VerifyEmailPage() {
   const [resending, setResending] = useState(false);
 
   const inputRefs = useRef([]);
-
-  useEffect(() => {
-    setEmail(emailParam);
-  }, [emailParam]);
 
   useEffect(() => {
     if (emailParam && inputRefs.current[0]) {
@@ -158,7 +154,7 @@ export default function VerifyEmailPage() {
 
       // 3. 🚀 Login ke bajaye direct Dashboard par bhejiye
       setTimeout(() => {
-        window.location.href = "/dashboard";
+        router.push("/dashboard");
       }, 1500);
     } catch (err) {
       console.error("Verify email error:", err);
@@ -381,7 +377,9 @@ export default function VerifyEmailPage() {
 
           {/* Resend Action */}
           <div className="mt-6 text-center">
-            <p className="text-xs text-slate-500">Didn't receive the code?</p>
+            <p className="text-xs text-slate-500">
+              Didn&apos;t receive the code?
+            </p>
 
             <button
               type="button"
@@ -415,5 +413,19 @@ export default function VerifyEmailPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          Loading email verification...
+        </div>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
   );
 }
