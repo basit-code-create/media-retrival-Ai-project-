@@ -51,6 +51,16 @@ export const getCacheClient = () => {
     return null;
   }
 
+  if (
+    process.env.VERCEL === "1" &&
+    !process.env.REDIS_CACHE_URL &&
+    !process.env.REDIS_URL &&
+    !process.env.REDIS_HOST
+  ) {
+    console.warn("[Cache] No Redis configured on Vercel — using RAM cache only.");
+    return null;
+  }
+
   const options = getCacheConnectionOptions();
 
   cacheClient = new Redis({

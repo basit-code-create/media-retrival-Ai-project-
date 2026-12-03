@@ -1,7 +1,14 @@
 import axios from "axios";
 
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "https://back-end-ten-rouge.vercel.app/api"
+    : "http://localhost:5000/api")
+).replace(/\/+$/, "");
+
 const API = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: API_BASE_URL,
 });
 
 API.interceptors.request.use((config) => {

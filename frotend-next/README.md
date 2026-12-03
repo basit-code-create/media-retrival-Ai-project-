@@ -1,5 +1,14 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## API URL configuration
+
+Local development defaults to `http://localhost:5000/api`. To override it,
+copy `.env.example` to `.env.local`.
+
+For the deployed frontend, set `NEXT_PUBLIC_API_URL` in Vercel to
+`https://back-end-ten-rouge.vercel.app/api`, then redeploy. The frontend is
+available at [https://frotend-next.vercel.app/login](https://frotend-next.vercel.app/login).
+
 ## Getting Started
 
 First, run the development server:

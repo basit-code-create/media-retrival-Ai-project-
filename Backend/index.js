@@ -26,17 +26,8 @@ import { closeMediaQueue } from "./queues/mediaQueue.js";
 import { closeCacheClient, getCacheClient } from "./config/cacheClient.js";
 import { mountBullBoard } from "./queues/bullBoard.js";
 
-// Load environment variables
-
-// Connect to MongoDB Atlas
-connectDB();
-connectCloudinary();
-
-getCacheClient(); // connection pehle hi khul jaye
-// Start BullMQ background worker (processes media AI indexing jobs)
-startMediaWorker();
-
 const app = express();
+const isVercel = process.env.VERCEL === "1";
 
 // Global Middlewares
 app.set("trust proxy", 1);
@@ -50,6 +41,19 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.json());
+
+app.get("/", (_req, res) => {
+  res.send("API is running successfully...");
+});
+
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // === NEW: OAuth + discovery (must come before MCP mount) ===
 app.use(oauthRouter);
@@ -71,54 +75,65 @@ app.use("/api/live-voice", liveVoiceRoutes);
 
 app.use("/api/admission", admissionRoutes);
 
-// Root route check
-app.get("/", (req, res) => {
-  res.send("API is running successfully...");
-});
 // Mount BullMQ Dashboard (protected by HTTP Basic Auth)
-mountBullBoard(app);
+if (!isVercel) {
+  mountBullBoard(app);
+}
 // Error handling middleware
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+const cloudinaryConfigured = [
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
+].every((key) => process.env[key]);
 
-const server = app.listen(PORT, () => {
-  console.log(
-    `[Server]: Running in ${process.env.NODE_ENV} mode on port ${PORT}`,
-  );
-});
+if (cloudinaryConfigured) {
+  connectCloudinary();
+} else if (isVercel) {
+  console.error("[Cloudinary] Missing Vercel environment variables.");
+} else {
+  connectCloudinary();
+}
 
+if (isVercel) {
+  console.log("[Server] Running as a Vercel function.");
+} else {
+  connectDB().catch((error) => {
+    console.error("[Database] Startup failed:", error.message);
+    process.exit(1);
+  });
+  getCacheClient();
+  startMediaWorker();
 
-
-
-// ============================================================
-// GRACEFUL SHUTDOWN
-// ============================================================
-//
-// Closes the HTTP server, drains the BullMQ worker, and
-// disconnects the queue so no jobs are lost on restart.
-
-const shutdown = async (signal) => {
-  console.log(`\n[Server] ${signal} received. Shutting down...`);
-
-  server.close(async () => {
-    try {
-      await stopMediaWorker();
-      await closeMediaQueue();
-       await closeCacheClient(); 
-    } catch (err) {
-      console.error("[Shutdown Error]:", err.message);
-    }
-
-    process.exit(0);
+  const PORT = process.env.PORT || 5000;
+  const server = app.listen(PORT, () => {
+    console.log(
+      `[Server]: Running in ${process.env.NODE_ENV} mode on port ${PORT}`,
+    );
   });
 
-  // Hard exit if graceful shutdown hangs.
-  setTimeout(() => process.exit(1), 15_000).unref();
-};
+  const shutdown = async (signal) => {
+    console.log(`\n[Server] ${signal} received. Shutting down...`);
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+    server.close(async () => {
+      try {
+        await stopMediaWorker();
+        await closeMediaQueue();
+        await closeCacheClient();
+      } catch (err) {
+        console.error("[Shutdown Error]:", err.message);
+      }
 
+      process.exit(0);
+    });
 
+    setTimeout(() => process.exit(1), 15_000).unref();
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+}
+
+export default app;

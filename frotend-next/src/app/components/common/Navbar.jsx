@@ -14,7 +14,7 @@ import {
   Info,
   UserCheck,
 } from "lucide-react";
-import axios from "axios";
+import API from "@/lib/api";
 
 export default function Navbar({ search, setSearch }) {
   const [notifications, setNotifications] = useState([]);
@@ -35,24 +35,12 @@ export default function Navbar({ search, setSearch }) {
     }
   }, []);
 
-  // Helper function for Authorization Header
-  const getAuthHeader = () => {
-    return {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
-  };
-
   // Fetch Notifications from Backend if authenticated
   const fetchNotifications = async () => {
     if (!token) return;
 
     try {
-      const { data } = await axios.get(
-        "http://localhost:5000/api/notifications",
-        getAuthHeader(),
-      );
+      const { data } = await API.get("/notifications");
 
       if (data.success) {
         setNotifications(data.notifications || []);
@@ -111,11 +99,7 @@ export default function Navbar({ search, setSearch }) {
     setUnreadCount((prev) => Math.max(0, prev - 1));
 
     try {
-      await axios.put(
-        `http://localhost:5000/api/notifications/${id}/read`,
-        {},
-        getAuthHeader(),
-      );
+      await API.put(`/notifications/${id}/read`);
     } catch (error) {
       console.error("Error marking as read:", error);
       fetchNotifications();
@@ -130,11 +114,7 @@ export default function Navbar({ search, setSearch }) {
     setUnreadCount(0);
 
     try {
-      await axios.put(
-        "http://localhost:5000/api/notifications/read-all",
-        {},
-        getAuthHeader(),
-      );
+      await API.put("/notifications/read-all");
     } catch (error) {
       console.error("Error marking all as read:", error);
       fetchNotifications();
@@ -154,10 +134,7 @@ export default function Navbar({ search, setSearch }) {
     }
 
     try {
-      await axios.delete(
-        `http://localhost:5000/api/notifications/${id}`,
-        getAuthHeader(),
-      );
+      await API.delete(`/notifications/${id}`);
     } catch (error) {
       console.error("Error deleting notification:", error);
       fetchNotifications();
@@ -170,10 +147,7 @@ export default function Navbar({ search, setSearch }) {
     setUnreadCount(0);
 
     try {
-      await axios.delete(
-        "http://localhost:5000/api/notifications/clear-all",
-        getAuthHeader(),
-      );
+      await API.delete("/notifications/clear-all");
     } catch (error) {
       console.error("Error clearing notifications:", error);
       fetchNotifications();
