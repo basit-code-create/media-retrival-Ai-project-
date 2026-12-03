@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-4deg);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(6deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+@keyframes pulse-gentle {
+  0%, 100% {
+    transform: rotate(2deg) scale(1);
+  }
+  50% {
+    transform: rotate(1deg) scale(1.02);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 4.5s ease-in-out infinite;
+}
+
+.animate-pulse-gentle {
+  animation: pulse-gentle 5s ease-in-out infinite;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-5px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+
+@keyframes floatAndDrift1 {
+  0% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  33% { transform: translate(-40px, 50px) rotate(120deg) scale(1.08); }
+  66% { transform: translate(30px, -30px) rotate(240deg) scale(0.95); }
+  100% { transform: translate(0px, 0px) rotate(360deg) scale(1); }
+}
+
+@keyframes floatAndDrift2 {
+  0% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  50% { transform: translate(60px, -40px) rotate(-180deg) scale(1.12); }
+  100% { transform: translate(0px, 0px) rotate(-360deg) scale(1); }
+}
+
+@keyframes floatAndDrift3 {
+  0% { transform: translateY(0px) rotate(25deg) scale(1); }
+  50% { transform: translateY(-70px) rotate(45deg) scale(1.05); }
+  100% { transform: translateY(0px) rotate(25deg) scale(1); }
+}
+
+.animate-float-drift-1 {
+  animation: floatAndDrift1 14s ease-in-out infinite;
+}
+
+.animate-float-drift-2 {
+  animation: floatAndDrift2 20s ease-in-out infinite;
+}
+
+.animate-float-drift-3 {
+  animation: floatAndDrift3 10s ease-in-out infinite;
+}
